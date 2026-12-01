@@ -21,7 +21,7 @@ public record Oferta(String hospitalId, int quantidade, Distancia distancia) {
 
     /** A oferta atende o pedido se tem a quantidade inteira e nao e do proprio solicitante. */
     public boolean podeAtender(PedidoParaAlocar pedido) {
-        return pedido.quantidade().cabeEm(quantidade);
+        return pedido.quantidade().cabeEm(quantidade) && !pedido.feitoPor(hospitalId);
     }
 
     public Pontuacao pontuarPara(Quantidade solicitada) {
