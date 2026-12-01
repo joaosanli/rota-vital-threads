@@ -5,7 +5,7 @@
 **Professor:** Raoni Monteiro de Oliveira  
 **Integrantes:** João Lucas Santos Lira, Mariana Ferreira, Thaissa Fernandes e Priscila Maciel de Lima.
 
-> **Status da entrega:** Unidade II, Parte 3 (entrega final, 01/12): o Rota Vital foi refatorado com DDD em código — seis contextos delimitados, três camadas em cada um, agregados ricos, objetos de valor, evento de domínio entre contextos, cenários Gherkin executando com Cucumber, testes unitários do domínio com trava de cobertura e teste de fumaça após o deploy. A esteira GitHub Actions testa, constrói a imagem, dispara o deploy no Render a cada push na `main` e confirma a versão nova no ar: https://rota-vital-api-udun.onrender.com (plano gratuito: a primeira requisição pode demorar ~1 min por *cold start*). Checklist da rubrica e roteiro do screencast: [docs/ENTREGA_PARTE3.md](docs/ENTREGA_PARTE3.md).
+> **Status da entrega:** Unidade II, Parte 3 (entrega final, 01/12): o Rota Vital foi refatorado com DDD em código — seis contextos delimitados, três camadas em cada um, agregados ricos, objetos de valor, evento de domínio entre contextos, cenários Gherkin executando com Cucumber, testes unitários do domínio com trava de cobertura e teste de fumaça após o deploy. A esteira GitHub Actions testa, constrói a imagem, dispara o deploy no Render a cada push na `main` e confirma a versão nova no ar: https://rota-vital-api-jwop.onrender.com (plano gratuito: a primeira requisição pode demorar ~1 min por *cold start*). Checklist da rubrica e roteiro do screencast: [docs/ENTREGA_PARTE3.md](docs/ENTREGA_PARTE3.md).
 
 ## Arquitetura
 
@@ -173,6 +173,8 @@ estágio do Dockerfile. Para rodar apenas os testes, com JDK 21 disponível:
 
 ## Pipeline e deploy
 
+> **01/12/2026:** o serviço Render original pertencia à conta de uma integrante que saiu do grupo e parou de responder. Recriamos API + PostgreSQL pelo Blueprint `render.yaml` em outra conta; o secret `RENDER_DEPLOY_HOOK_URL` e a variável `PRODUCTION_URL` do ambiente `production` apontam para o serviço novo. Os dados de alocação/requisições/estoque agora ficam no PostgreSQL desse serviço.
+
 | Entrega | Situação | Escopo |
 | --- | --- | --- |
 | E1 | Concluída | Build multi-stage, Compose, PostgreSQL, healthcheck, configuração e evidências |
@@ -182,7 +184,7 @@ estágio do Dockerfile. Para rodar apenas os testes, com JDK 21 disponível:
 **Fluxo:** push/PR → job *Testes* (unitários + Cucumber + arquitetura + HTTP/PostgreSQL + trava JaCoCo) → job *Imagem* (`docker build`) → job *Solicitar deploy* (somente `push` na `main`, ambiente `production`, secret `RENDER_DEPLOY_HOOK_URL`) → job *Teste de fumaça* ([scripts/smoke-test.sh](scripts/smoke-test.sh): espera `/api/versao` devolver o SHA do push e executa requisição → alocação → confirmação → requisição ATENDIDA na URL pública). Com qualquer teste vermelho ou cobertura abaixo da meta, imagem e deploy nem iniciam. O Auto Deploy do Render fica desligado; só a esteira libera o deploy.
 
 **Repositório do grupo:** https://github.com/joaosanli/rota-vital-threads  
-**URL pública:** https://rota-vital-api-udun.onrender.com — health: https://rota-vital-api-udun.onrender.com/actuator/health
+**URL pública:** https://rota-vital-api-jwop.onrender.com — health: https://rota-vital-api-jwop.onrender.com/actuator/health
 
 ### Evidências da esteira
 

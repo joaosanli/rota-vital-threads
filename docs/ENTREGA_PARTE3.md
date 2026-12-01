@@ -49,7 +49,7 @@ Copiar por cima o conteúdo desta pasta (sem `target/`) e apagar no clone as pas
 Fluxo ponta a ponta na API publicada (PowerShell):
 
 ```powershell
-$api = "https://rota-vital-api-udun.onrender.com"
+$api = "https://rota-vital-api-jwop.onrender.com"
 $r = Invoke-RestMethod -Method Post "$api/api/requisicoes" -ContentType "application/json" -Body '{"hospitalSolicitante":"H-09","insumoId":"I-01","quantidade":10,"prioridade":"URGENTE"}'
 Invoke-RestMethod -Method Post "$api/api/alocacoes" -ContentType "application/json" -Body (@{requisicaoId=$r.id} | ConvertTo-Json)
 Invoke-RestMethod -Method Post "$api/api/alocacoes/$($r.id)/confirmar"

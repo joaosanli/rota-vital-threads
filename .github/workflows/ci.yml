@@ -89,7 +89,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     env:
-      BASE_URL: ${{ vars.PRODUCTION_URL || 'https://rota-vital-api-udun.onrender.com' }}
+      BASE_URL: ${{ vars.PRODUCTION_URL || 'https://rota-vital-api-jwop.onrender.com' }}
     steps:
       - uses: actions/checkout@v4
       - name: Versão nova no ar e fluxo ponta a ponta

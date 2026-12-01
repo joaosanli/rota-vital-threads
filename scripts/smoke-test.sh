@@ -7,7 +7,7 @@
 # Usa apenas dados sinteticos (H-09 pedindo 1 unidade de I-01).
 set -euo pipefail
 
-BASE_URL="${1:?informe a URL base, ex.: https://rota-vital-api-udun.onrender.com}"
+BASE_URL="${1:?informe a URL base, ex.: https://rota-vital-api-jwop.onrender.com}"
 ESPERADO="${2:-}"
 LIMITE="${SMOKE_TIMEOUT:-900}"
 fim=$((SECONDS + LIMITE))
