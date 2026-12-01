@@ -2,6 +2,7 @@ package br.com.rotavital.alocacao.dados;
 
 import br.com.rotavital.alocacao.negocio.dominio.Alocacao;
 import br.com.rotavital.alocacao.negocio.dominio.AlocacaoRepository;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 import java.util.Map;
@@ -10,6 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Repositorio em memoria (dados sinteticos; sem persistencia entre reinicios). */
 @Repository
+@ConditionalOnProperty(name = "rotavital.persistencia", havingValue = "memoria")
 public class AlocacaoRepositoryMemoria implements AlocacaoRepository {
 
     private final Map<String, Alocacao> porRequisicao = new ConcurrentHashMap<>();

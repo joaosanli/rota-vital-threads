@@ -1,0 +1,27 @@
+flowchart LR
+  subgraph REQ[Requisições]
+    RC[RequisicaoController] --> RA[RegistrarRequisicao / CancelarRequisicao]
+    OUV[OuvinteDeEventosDeAlocacao<br/>@EventListener] --> AC[AcompanharAlocacao]
+    RA --> R[(Requisicao - raiz)]
+    AC --> R
+    CR[ConsultarRequisicao<br/>interface pública]
+  end
+  subgraph ALO[Alocação - core]
+    AlC[AlocacaoController] --> IA[IniciarAlocacao]
+    AlC --> CA[ConfirmarAlocacao]
+    IA --> A[(Alocacao - raiz<br/>Tentativa, Oferta, Pontuacao)]
+    CA --> A
+    RACL[RequisicoesAcl] -.-> CR
+    EACL[EstoqueAcl]
+    XACL[ExpedicaoAcl]
+  end
+  subgraph EST[Estoque]
+    RI[ReservarInsumo / LiberarReserva] --> P[(PosicaoEstoque - raiz)]
+  end
+  subgraph EXP[Expedição]
+    PT[PrepararTransferencia / CancelarTransferencia] --> PL[(PlanoTransferencia - raiz)]
+  end
+  IA -- porta --> RACL
+  CA -- porta --> EACL --> RI
+  CA -- porta --> XACL --> PT
+  A -- AlocacaoIniciada / Confirmada / SemCandidato --> PUB[PublicadorDeEventos] --> OUV

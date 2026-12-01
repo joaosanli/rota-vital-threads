@@ -15,11 +15,12 @@
     <artifactId>rota-vital-threads</artifactId>
     <version>1.0.0</version>
     <name>rota-vital-threads</name>
-    <description>Rota Vital - cruzamento requisicoes x estoque, sequencial e com threads (Threads II)</description>
+    <description>Rota Vital - monolito modular DDD (alocacao de insumos) + simulacao de cruzamento com threads</description>
 
     <properties>
         <java.version>21</java.version>
         <cucumber.version>7.20.1</cucumber.version>
+        <jacoco.version>0.8.12</jacoco.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
@@ -64,8 +65,7 @@
             <groupId>org.junit.platform</groupId>
             <artifactId>junit-platform-suite</artifactId>
             <scope>test</scope>
-        </dependency>
-    </dependencies>
+        </dependency>    </dependencies>
 
     <build>
         <plugins>
@@ -77,6 +77,55 @@
                     <jvmArguments>-Xms1g -Xmx2g</jvmArguments>
                     <optimizedLaunch>false</optimizedLaunch>
                 </configuration>
+            </plugin>
+            <!-- Parte 3: cobertura dos testes. O "check" falha o build (e a esteira) se o
+                 dominio dos contextos DDD ficar abaixo de 90% de linhas ou 80% de desvios. -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco.version}</version>
+                <executions>
+                    <execution>
+                        <id>preparar-agente</id>
+                        <goals><goal>prepare-agent</goal></goals>
+                    </execution>
+                    <execution>
+                        <id>relatorio</id>
+                        <phase>verify</phase>
+                        <goals><goal>report</goal></goals>
+                    </execution>
+                    <execution>
+                        <id>cobertura-minima-do-dominio</id>
+                        <phase>verify</phase>
+                        <goals><goal>check</goal></goals>
+                        <configuration>
+                            <rules>
+                                <rule>
+                                    <element>PACKAGE</element>
+                                    <includes>
+                                        <include>br?com?rotavital?alocacao?negocio?dominio</include>
+                                        <include>br?com?rotavital?requisicoes?negocio?dominio</include>
+                                        <include>br?com?rotavital?estoque?negocio?dominio</include>
+                                        <include>br?com?rotavital?expedicao?negocio?dominio</include>
+                                        <include>br?com?rotavital?identidade?negocio?dominio</include>
+                                    </includes>
+                                    <limits>
+                                        <limit>
+                                            <counter>LINE</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.90</minimum>
+                                        </limit>
+                                        <limit>
+                                            <counter>BRANCH</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.80</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

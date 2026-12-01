@@ -2,7 +2,14 @@
 
 Entrega de Infraestrutura de Software, Unidade II · Parte 2, CESAR School, 2026.2.
 
-## Artefatos
+## Parte 3 (implementação)
+
+- [O que mudou e por quê](refatoracao-parte3.md) — resposta aos 5 pontos do professor, cobertura atual e meta.
+- [Estrutura de pacotes implementada](pacotes.txt) e [diagrama de contextos e eventos](diagramas/parte3-contextos-e-eventos.mmd).
+- [ADR 0003 — eventos de domínio](adr/0003-eventos-de-dominio.md).
+- [Especificações (SDD)](../../specs/README.md) e cenários: [alocacao.feature](../../src/test/resources/features/alocacao.feature), [requisicao-atendida.feature](../../src/test/resources/features/requisicao-atendida.feature).
+
+## Artefatos (Parte 2)
 
 - [Mapa de contextos](diagramas/mapa-contextos.png) · [fonte Mermaid](diagramas/mapa-contextos.mmd)
 - [Três camadas](diagramas/camadas.png) · [fonte Mermaid](diagramas/camadas.mmd)

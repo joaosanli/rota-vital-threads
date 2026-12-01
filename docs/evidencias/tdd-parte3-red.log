@@ -1,0 +1,91 @@
+# Parte 3 - ciclo TDD VERMELHO (regra: o hospital solicitante nao e fornecedor de si mesmo)
+# Testes escritos antes da regra: AlocacaoTest.naoRecomendaOProprioHospitalSolicitante,
+# ObjetosDeValorAlocacaoTest.OfertaTest.podeAtenderSomenteComSaldoSuficienteEOutroHospital e o cenario Gherkin
+# 'Nao recomendar o proprio hospital solicitante'. Oferta.podeAtender ainda sem a regra.
+# Comando: ./mvnw test -Dtest=AlocacaoTest,ObjetosDeValorAlocacaoTest*,ExecutarAceiteTest
+# Data: 2026-11-30 20:02
+
+[INFO] Building rota-vital-threads 1.0.0
+[ERROR] Tests run: 14, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.342 s <<< FAILURE! -- in br.com.rotavital.alocacao.negocio.dominio.AlocacaoTest
+[ERROR] br.com.rotavital.alocacao.negocio.dominio.AlocacaoTest.naoRecomendaOProprioHospitalSolicitante -- Time elapsed: 0.029 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+expected: "H-02"
+ but was: "H-03"
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.069 s -- in br.com.rotavital.alocacao.negocio.dominio.ObjetosDeValorAlocacaoTest$DistanciaTest
+[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.138 s <<< FAILURE! -- in br.com.rotavital.alocacao.negocio.dominio.ObjetosDeValorAlocacaoTest$OfertaTest
+[ERROR] br.com.rotavital.alocacao.negocio.dominio.ObjetosDeValorAlocacaoTest$OfertaTest.podeAtenderSomenteComSaldoSuficienteEOutroHospital -- Time elapsed: 0.032 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+Expecting value to be false but was true
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.036 s -- in br.com.rotavital.alocacao.negocio.dominio.ObjetosDeValorAlocacaoTest$PedidoESolicitacaoTest
+[INFO] Running br.com.rotavital.alocacao.negocio.dominio.ObjetosDeValorAlocacaoTest$PontuacaoTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.047 s -- in br.com.rotavital.alocacao.negocio.dominio.ObjetosDeValorAlocacaoTest$PontuacaoTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.098 s -- in br.com.rotavital.alocacao.negocio.dominio.ObjetosDeValorAlocacaoTest$QuantidadeTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.466 s -- in br.com.rotavital.alocacao.negocio.dominio.ObjetosDeValorAlocacaoTest
+  Dado um pedido urgente de 10 unidades do insumo I-01                 # br.com.rotavital.alocacao.aceite.AlocacaoSteps.umPedidoUrgente(int,java.lang.String)
+  E que H-01 oferece 8 unidades a 5 km                                 # br.com.rotavital.alocacao.aceite.AlocacaoSteps.queOferece(java.lang.String,int,int)
+  E que H-02 oferece 15 unidades a 10 km                               # br.com.rotavital.alocacao.aceite.AlocacaoSteps.queOferece(java.lang.String,int,int)
+  E que H-03 oferece 30 unidades a 30 km                               # br.com.rotavital.alocacao.aceite.AlocacaoSteps.queOferece(java.lang.String,int,int)
+  Quando a aloca��o ranquear as ofertas e iniciar uma tentativa        # br.com.rotavital.alocacao.aceite.AlocacaoSteps.iniciar()
+  Ent�o a tentativa ativa deve selecionar H-03 com pontua��o 30        # br.com.rotavital.alocacao.aceite.AlocacaoSteps.tentativaSelecionou(java.lang.String,int)
+  E deve registrar uma solicita��o de reserva de 10 unidades para H-03 # br.com.rotavital.alocacao.aceite.AlocacaoSteps.solicitacaoRegistrada(int,java.lang.String)
+  E a aloca��o deve ficar em RESERVA_PENDENTE                          # br.com.rotavital.alocacao.aceite.AlocacaoSteps.estado(java.lang.String)
+  Dado um pedido urgente de 10 unidades do insumo I-01 feito pelo hospital H-03 # br.com.rotavital.alocacao.aceite.AlocacaoSteps.umPedidoUrgenteDoHospital(int,java.lang.String,java.lang.String)
+  E que H-02 oferece 15 unidades a 10 km                                        # br.com.rotavital.alocacao.aceite.AlocacaoSteps.queOferece(java.lang.String,int,int)
+  E que H-03 oferece 30 unidades a 30 km                                        # br.com.rotavital.alocacao.aceite.AlocacaoSteps.queOferece(java.lang.String,int,int)
+  Quando a aloca��o ranquear as ofertas e iniciar uma tentativa                 # br.com.rotavital.alocacao.aceite.AlocacaoSteps.iniciar()
+  Ent�o a tentativa ativa deve selecionar H-02 com pontua��o 90                 # br.com.rotavital.alocacao.aceite.AlocacaoSteps.tentativaSelecionou(java.lang.String,int)
+      org.opentest4j.AssertionFailedError: 
+expected: "H-02"
+ but was: "H-03"
+	at br.com.rotavital.alocacao.aceite.AlocacaoSteps.tentativaSelecionou(AlocacaoSteps.java:87)
+	at ?.a tentativa ativa deve selecionar H-02 com pontua��o 90(classpath:features/alocacao.feature:22)
+  Dado uma aloca��o em RESERVA_PENDENTE para H-03      # br.com.rotavital.alocacao.aceite.AlocacaoSteps.alocacaoReservaPendente()
+  Quando o Estoque confirmar a reserva                 # br.com.rotavital.alocacao.aceite.AlocacaoSteps.estoqueConfirma()
+  Ent�o a aloca��o deve ficar em PREPARO_PENDENTE      # br.com.rotavital.alocacao.aceite.AlocacaoSteps.estado(java.lang.String)
+  E a aloca��o n�o deve estar CONFIRMADA               # br.com.rotavital.alocacao.aceite.AlocacaoSteps.naoConfirmada()
+  Dado uma aloca��o em RESERVA_PENDENTE para H-03   # br.com.rotavital.alocacao.aceite.AlocacaoSteps.alocacaoReservaPendente()
+  Quando o Estoque confirmar a reserva              # br.com.rotavital.alocacao.aceite.AlocacaoSteps.estoqueConfirma()
+  E o preparo da expedi��o falhar                   # br.com.rotavital.alocacao.aceite.AlocacaoSteps.preparoFalha()
+  E o Estoque liberar a reserva                     # br.com.rotavital.alocacao.aceite.AlocacaoSteps.estoqueLibera()
+  Ent�o a aloca��o deve ficar em ABERTA             # br.com.rotavital.alocacao.aceite.AlocacaoSteps.estado(java.lang.String)
+  E a tentativa anterior deve estar ENCERRADA       # br.com.rotavital.alocacao.aceite.AlocacaoSteps.tentativaEncerrada()
+  Dado um pedido urgente de 50 unidades do insumo I-01              # br.com.rotavital.alocacao.aceite.AlocacaoSteps.umPedidoUrgente(int,java.lang.String)
+  E que H-01 oferece 8 unidades a 5 km                              # br.com.rotavital.alocacao.aceite.AlocacaoSteps.queOferece(java.lang.String,int,int)
+  E que H-02 oferece 15 unidades a 10 km                            # br.com.rotavital.alocacao.aceite.AlocacaoSteps.queOferece(java.lang.String,int,int)
+  Quando a aloca��o ranquear as ofertas e iniciar uma tentativa     # br.com.rotavital.alocacao.aceite.AlocacaoSteps.iniciar()
+  Ent�o a aloca��o deve ficar em SEM_CANDIDATO                      # br.com.rotavital.alocacao.aceite.AlocacaoSteps.estado(java.lang.String)
+  Dado que o hospital H-09 registrou uma requisi��o URGENTE de 10 unidades do insumo I-01 # br.com.rotavital.requisicoes.aceite.RequisicaoSteps.registrou(java.lang.String,java.lang.String,int,java.lang.String)
+  Quando a aloca��o dessa requisi��o for iniciada e confirmada                            # br.com.rotavital.requisicoes.aceite.RequisicaoSteps.iniciadaEConfirmada()
+  Ent�o a requisi��o deve ficar ATENDIDA                                                  # br.com.rotavital.requisicoes.aceite.RequisicaoSteps.situacao(java.lang.String)
+  E o fornecedor da requisi��o deve ser H-03                                              # br.com.rotavital.requisicoes.aceite.RequisicaoSteps.fornecedor(java.lang.String)
+  E o saldo de I-01 em H-03 deve ser 20                                                   # br.com.rotavital.requisicoes.aceite.RequisicaoSteps.saldo(java.lang.String,java.lang.String,int)
+  E deve existir um plano de transfer�ncia PREPARADO para H-03                            # br.com.rotavital.requisicoes.aceite.RequisicaoSteps.plano(java.lang.String)
+  Dado que o hospital H-09 registrou uma requisi��o ROTINA de 50 unidades do insumo I-01 # br.com.rotavital.requisicoes.aceite.RequisicaoSteps.registrou(java.lang.String,java.lang.String,int,java.lang.String)
+  Quando a aloca��o dessa requisi��o for iniciada e confirmada                           # br.com.rotavital.requisicoes.aceite.RequisicaoSteps.iniciadaEConfirmada()
+  Ent�o a requisi��o deve ficar SEM_FORNECEDOR                                           # br.com.rotavital.requisicoes.aceite.RequisicaoSteps.situacao(java.lang.String)
+  E o saldo de I-01 em H-03 deve ser 30                                                  # br.com.rotavital.requisicoes.aceite.RequisicaoSteps.saldo(java.lang.String,java.lang.String,int)
+  Dado que o hospital H-09 registrou uma requisi��o ROTINA de 5 unidades do insumo I-01 # br.com.rotavital.requisicoes.aceite.RequisicaoSteps.registrou(java.lang.String,java.lang.String,int,java.lang.String)
+  E que a requisi��o foi cancelada                                                      # br.com.rotavital.requisicoes.aceite.RequisicaoSteps.cancelada()
+  Quando a aloca��o dessa requisi��o for iniciada                                       # br.com.rotavital.requisicoes.aceite.RequisicaoSteps.iniciada()
+  Ent�o a aloca��o deve ser recusada                                                    # br.com.rotavital.requisicoes.aceite.RequisicaoSteps.recusada()
+  E a requisi��o deve ficar CANCELADA                                                   # br.com.rotavital.requisicoes.aceite.RequisicaoSteps.situacao(java.lang.String)
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.043 s -- in br.com.rotavital.alocacao.aceite.ExecutarAceiteTest
+[ERROR] Failures: 
+[ERROR]   AlocacaoTest.naoRecomendaOProprioHospitalSolicitante:38 
+expected: "H-02"
+ but was: "H-03"
+[ERROR]   ObjetosDeValorAlocacaoTest$OfertaTest.podeAtenderSomenteComSaldoSuficienteEOutroHospital:85 
+Expecting value to be false but was true
+[ERROR] Tests run: 29, Failures: 2, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.3:test (default-test) on project rota-vital-threads: There are test failures.
+[ERROR] 
+[ERROR] See C:\Users\eujoa\Downloads\rota-vital-threads-main\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

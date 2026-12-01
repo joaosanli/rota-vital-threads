@@ -4,12 +4,9 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 /**
- * Rota Vital — camada de aplicação (API).
- *
- * Nesta atividade (Threads II) a API expõe a operação
- * "cruzamento requisições × estoque": para cada requisição de insumo
- * pendente, encontrar o hospital fornecedor mais adequado no país.
- * A operação existe em versão sequencial e em versões com threads.
+ * Rota Vital: monolito modular organizado por contexto delimitado (alocacao, requisicoes,
+ * estoque, expedicao, identidade e simulacao), cada um com apresentacao, negocio
+ * (aplicacao + dominio) e dados. A composicao fica em {@code configuracao}.
  */
 @SpringBootApplication
 public class RotaVitalApplication {

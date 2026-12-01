@@ -1,11 +1,57 @@
-# Rota Vital — Container, testes e deploy automatizados
+# Rota Vital — monólito modular com DDD, BDD, TDD e deploy automatizado
 
 **Curso:** Análise e Desenvolvimento de Sistemas — CESAR School  
 **Disciplina:** Infraestrutura de Software — Unidade 2 / 2026.2  
 **Professor:** Raoni Monteiro de Oliveira  
 **Integrantes:** João Lucas Santos Lira, Mariana Ferreira, Thaissa Fernandes e Priscila Maciel de Lima.
 
-> **Status da entrega:** E1, E2 e E3 implementadas. A API roda via Docker Compose, a esteira GitHub Actions testa, constrói a imagem e dispara o deploy no Render a cada push na `main`, e a aplicação está publicada em https://rota-vital-api-udun.onrender.com (plano gratuito: a primeira requisição pode demorar ~1 min por *cold start*).
+> **Status da entrega:** Unidade II, Parte 3 (entrega final, 01/12): o Rota Vital foi refatorado com DDD em código — seis contextos delimitados, três camadas em cada um, agregados ricos, objetos de valor, evento de domínio entre contextos, cenários Gherkin executando com Cucumber, testes unitários do domínio com trava de cobertura e teste de fumaça após o deploy. A esteira GitHub Actions testa, constrói a imagem, dispara o deploy no Render a cada push na `main` e confirma a versão nova no ar: https://rota-vital-api-udun.onrender.com (plano gratuito: a primeira requisição pode demorar ~1 min por *cold start*). Checklist da rubrica e roteiro do screencast: [docs/ENTREGA_PARTE3.md](docs/ENTREGA_PARTE3.md).
+
+## Arquitetura
+
+Monólito modular organizado por **contexto delimitado** e, dentro de cada um, em **três camadas** (Clean Architecture: as dependências apontam para o domínio). Detalhes, diagramas e ADRs em [docs/arquitetura/](docs/arquitetura/README.md); o que mudou em relação à Parte 2 em [refatoracao-parte3.md](docs/arquitetura/refatoracao-parte3.md).
+
+| Contexto | Tipo | Agregado (raiz) e objetos de valor | Pacote |
+| --- | --- | --- | --- |
+| Alocação | core | **`Alocacao`** (+ entidade `Tentativa`); VOs `Quantidade`, `Distancia`, `Pontuacao`, `Oferta`, `PedidoParaAlocar`, `SolicitacaoReserva`; serviço `PoliticaDeRanking`; eventos `AlocacaoIniciada/Confirmada/SemCandidato` | `alocacao.negocio.dominio` |
+| Requisições | suporte | **`Requisicao`** (ciclo de vida); VOs `RequisicaoId`, `Quantidade`; `Prioridade` com prazo | `requisicoes.negocio.dominio` |
+| Estoque | suporte | **`PosicaoEstoque`**; VO `Saldo` | `estoque.negocio.dominio` |
+| Expedição | suporte | **`PlanoTransferencia`**; VO `JanelaColeta` | `expedicao.negocio.dominio` |
+| Identidade e Acesso | genérico | `Papel`, `Permissao` | `identidade.negocio.dominio` |
+| Simulação | Parte 1 | `MotorCruzamento`; VOs `TamanhoDaBase`, `NumeroDeThreads`, `ModoProcessamento` | `simulacao.negocio.dominio` |
+
+**Camadas de cada contexto** (`br.com.rotavital.<contexto>`):
+
+- `apresentacao` — controllers REST e ouvintes de eventos (adaptadores de entrada);
+- `negocio.aplicacao` — casos de uso e portas (interfaces), **sem Spring**;
+- `negocio.dominio` — agregados, entidades, objetos de valor, serviços e eventos de domínio, **sem Spring, sem JDBC, sem setters**;
+- `dados` — repositórios e camadas anticorrupção (adaptadores de saída).
+
+`configuracao.ContextosConfig` é a composição (único ponto que enxerga todos os contextos); `compartilhado` contém só o contrato de eventos.
+
+**Comunicação entre contextos:** nenhum contexto acessa repositório ou tabela de outro. A Alocação lê a requisição por `RequisicoesAcl → ConsultarRequisicao` e reserva/prepara por `EstoqueAcl` e `ExpedicaoAcl`; o resultado volta às Requisições por **evento de domínio** (`ApplicationEventPublisher` → `@EventListener` em `OuvinteDeEventosDeAlocacao`). Cada contexto grava **só as próprias tabelas** no PostgreSQL (prefixo = contexto: `requisicoes_requisicao`, `alocacao_alocacao`, `estoque_posicao`, `expedicao_plano`; Simulação usa `historico_geracoes`). Cada agregado é gravado inteiro (memento em JSON, sem setters) com **controle otimista por versão**: duas gravações concorrentes da mesma posição de estoque geram `ConflitoDeConcorrencia`, e a reserva é repetida sobre o saldo atualizado — a reserva continua atômica mesmo com várias instâncias. Para rodar sem banco: `rotavital.persistencia=memoria`. Essas regras são testadas por `ArquiteturaEmCamadasTest` a cada push.
+
+**Diferenças em relação à árvore da Parte 2:** os pacotes soltos da Parte 1 (`cruzamento`, `dominio`, `servico`, `web`) viraram o contexto `simulacao` com as três camadas; surgiu o núcleo `compartilhado` (eventos); `POST /api/alocacoes` passou a receber só o `requisicaoId` (os dados vêm do contexto Requisições).
+
+### Como rodar os testes
+
+Com JDK 21 (o Maven Wrapper baixa o resto):
+
+```bash
+./mvnw test            # unitários do domínio (TDD) + Cucumber (BDD) + teste de arquitetura — sem banco
+./mvnw verify          # o mesmo + relatório e trava de cobertura JaCoCo (target/site/jacoco/index.html)
+./mvnw -Pintegration verify   # + testes HTTP/PostgreSQL (precisa de DB_HOST, DB_NAME, DB_USER, DB_PASSWORD)
+# Windows: .\mvnw.cmd test
+```
+
+| Tipo | Onde | Quantidade |
+| --- | --- | --- |
+| Unitários do domínio e casos de uso (sem Spring/banco) | `src/test/java/**/negocio/**` | 90+ |
+| BDD (Cucumber, `# language: pt`) | `src/test/resources/features/` + `ExecutarAceiteTest` | 2 features, 8 cenários |
+| Arquitetura | `ArquiteturaEmCamadasTest` | 8 regras |
+| Integração HTTP + PostgreSQL | `AlocacaoApiIT`, `PersistenciaPostgresIT`, `SimulacaoApiIT` | 9 |
+
+**Cobertura atual** (JaCoCo, só unitários): domínio dos contextos DDD **99% das linhas / 84% dos desvios**; projeto 77% (os repositórios JDBC e controllers são cobertos pelos 9 testes de integração com PostgreSQL). **Meta travada na esteira:** ≥ 90% de linhas e ≥ 80% de desvios no domínio de cada contexto; abaixo disso o build falha e não há deploy. Ciclo TDD vermelho → verde: [tdd-parte3-red.log](docs/evidencias/tdd-parte3-red.log) → [tdd-parte3-green.log](docs/evidencias/tdd-parte3-green.log). Especificações (SDD, opção 3): [specs/](specs/README.md).
 
 ## Contexto do projeto
 
@@ -98,6 +144,16 @@ idempotente. O banco não é publicado em uma porta da máquina; somente a API �
 | GET | `/api/cruzamento?modo=sequencial&requisicoes=1000` | Cruzamento sequencial |
 | GET | `/api/cruzamento?modo=plataforma&threads=4&requisicoes=1000` | Cruzamento com threads de plataforma |
 | GET | `/api/cruzamento?modo=virtual&threads=4&requisicoes=1000` | Cruzamento com threads virtuais |
+| POST | `/api/requisicoes` `{"hospitalSolicitante":"H-09","insumoId":"I-01","quantidade":10,"prioridade":"URGENTE"}` | Registrar requisição (REGISTRADA) |
+| GET | `/api/requisicoes/{id}` | Situação da requisição e fornecedor |
+| POST | `/api/requisicoes/{id}/cancelar` | Cancelar (só REGISTRADA; senão 409) |
+| POST | `/api/alocacoes` `{"requisicaoId":"REQ-1"}` | Ranquear ofertas e abrir tentativa (agregado Alocação) |
+| POST | `/api/alocacoes/{requisicaoId}/confirmar` | Saga reserva → preparo, com compensação |
+| GET | `/api/alocacoes/{requisicaoId}` | Consultar alocação e tentativas |
+| GET | `/api/estoque/{insumoId}` | Saldos por hospital |
+| POST | `/api/estoque/{insumoId}/{hospitalId}/entradas` `{"quantidade":5}` | Reposição de estoque (usada pelo teste de fumaça para devolver a unidade consumida) |
+| GET | `/api/expedicao/planos/{tentativaId}` · POST `.../coleta` | Plano de transferência e registro de coleta |
+| GET | `/api/versao` | Commit no ar (usado pelo teste de fumaça) |
 
 > O modo `inseguro` existente é apenas didático (race condition). Não é usado no fluxo de produção.
 
@@ -123,7 +179,7 @@ estágio do Dockerfile. Para rodar apenas os testes, com JDK 21 disponível:
 | E2 | Concluída | Story map, testes unitários + HTTP/PostgreSQL, ciclo TDD red → green; ver [docs/ENTREGAS_E2_E3.md](docs/ENTREGAS_E2_E3.md) |
 | E3 | Concluída | Workflow `ci.yml` (Testes → Imagem → Deploy) + Render via Deploy Hook |
 
-**Fluxo:** push/PR → job *Testes* (Maven + PostgreSQL de serviço) → job *Imagem* (`docker build`) → job *Solicitar deploy* (somente `push` na `main`, ambiente `production`, secret `RENDER_DEPLOY_HOOK_URL`). Com qualquer teste vermelho, imagem e deploy nem iniciam. O Auto Deploy do Render fica desligado; só a esteira libera o deploy.
+**Fluxo:** push/PR → job *Testes* (unitários + Cucumber + arquitetura + HTTP/PostgreSQL + trava JaCoCo) → job *Imagem* (`docker build`) → job *Solicitar deploy* (somente `push` na `main`, ambiente `production`, secret `RENDER_DEPLOY_HOOK_URL`) → job *Teste de fumaça* ([scripts/smoke-test.sh](scripts/smoke-test.sh): espera `/api/versao` devolver o SHA do push e executa requisição → alocação → confirmação → requisição ATENDIDA na URL pública). Com qualquer teste vermelho ou cobertura abaixo da meta, imagem e deploy nem iniciam. O Auto Deploy do Render fica desligado; só a esteira libera o deploy.
 
 **Repositório do grupo:** https://github.com/joaosanli/rota-vital-threads  
 **URL pública:** https://rota-vital-api-udun.onrender.com — health: https://rota-vital-api-udun.onrender.com/actuator/health
@@ -172,6 +228,18 @@ Também foi observada a resposta de `GET /api/historico/geracoes` com dois regis
 
 ## Uso de IA
 
+Declaração conforme a PO-CESAR-021, categoria **Condicionado** (uso permitido com declaração e validação humana).
+
+### Parte 3 (entrega final)
+
+| Ferramenta | Finalidade | Como foi validado |
+| --- | --- | --- |
+| Claude Code (Anthropic) | Analisar o código da Parte 2 frente ao enunciado e ao comunicado do professor; propor e implementar a refatoração (modelo rico de `Requisicao`, `PlanoTransferencia`, VOs, evento entre contextos, migração da Parte 1 para o contexto `simulacao`, persistência por contexto no PostgreSQL com versão otimista); escrever specs, testes unitários, cenários Gherkin, teste de arquitetura, JaCoCo, teste de fumaça e esta documentação. | Build completo local (`mvnw verify`: 121 testes e 8 cenários verdes, trava de cobertura atendida); testes HTTP executados localmente com H2 apenas para checagem (na esteira rodam com PostgreSQL); ciclo vermelho → verde reproduzido removendo a regra e registrado em `docs/evidencias/`. O grupo revisa o PR, executa a esteira e confere a versão no ar antes do merge. |
+
+Limites: os dados são sintéticos (o estoque é semeado com H-01/H-02/H-03 na primeira subida); nenhuma credencial real foi usada.
+
+### Partes anteriores
+
 **Ferramenta:** ChatGPT (OpenAI). **Declaração:** a IA foi utilizada como apoio para
 analisar os critérios da E1, rascunhar o Dockerfile multi-stage, o `compose.yaml`,
 a integração mínima de metadados com PostgreSQL, o README e a apresentação.
@@ -208,3 +276,7 @@ A assistência de IA acrescentou validações, testes, automação e documentaç
 [Diagramas, planilha, ADRs e cenário de aceite](docs/arquitetura/README.md).
 
 [Planejamento da Parte 2 (PDF)](docs/arquitetura/Rota-Vital-Planejamento-U2.pdf) · [Slides (PowerPoint)](docs/arquitetura/Rota-Vital-Slides-U2.pptx).
+
+## Entrega final — Unidade II, Parte 3
+
+Ver a seção [Arquitetura](#arquitetura) no início deste README, [o que mudou e por quê](docs/arquitetura/refatoracao-parte3.md), [ADR 0003 — eventos](docs/arquitetura/adr/0003-eventos-de-dominio.md), [specs](specs/README.md) e o [checklist + roteiro do screencast](docs/ENTREGA_PARTE3.md).

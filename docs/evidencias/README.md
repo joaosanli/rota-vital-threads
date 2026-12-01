@@ -5,3 +5,8 @@
 - `03-persistencia.png`: execução `docker compose down` e `docker compose up -d`, com consulta mostrando registros mantidos após recriação.
 
 A captura 04 registra o healthcheck remoto histórico. Veja as execuções e as regras da main no README e em ENTREGAS_E2_E3.md.
+
+## Parte 3 — 30/11/2026
+
+- `tdd-parte3-red.log`: testes da regra "o solicitante nao e fornecedor de si mesmo" executados sem a regra (2 testes unitarios e 1 cenario Gherkin vermelhos).
+- `tdd-parte3-green.log`: `mvnw clean verify` apos implementar a regra: 121 testes verdes e trava de cobertura JaCoCo atendida.

@@ -1,0 +1,32 @@
+# Parte 3 - ciclo TDD VERDE: Oferta.podeAtender passou a excluir o hospital solicitante.
+# Comando: ./mvnw clean verify (unitarios + Cucumber + JaCoCo check)
+# Data: 2026-11-30 23:30
+
+[INFO] Building rota-vital-threads 1.0.0
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.457 s -- in br.com.rotavital.alocacao.negocio.aplicacao.ConfirmarAlocacaoTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.162 s -- in br.com.rotavital.alocacao.negocio.dominio.AlocacaoMementoTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.110 s -- in br.com.rotavital.alocacao.negocio.dominio.AlocacaoTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.031 s -- in br.com.rotavital.alocacao.negocio.dominio.ObjetosDeValorAlocacaoTest$PedidoESolicitacaoTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.020 s -- in br.com.rotavital.alocacao.negocio.dominio.ObjetosDeValorAlocacaoTest$OfertaTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in br.com.rotavital.alocacao.negocio.dominio.ObjetosDeValorAlocacaoTest$PontuacaoTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in br.com.rotavital.alocacao.negocio.dominio.ObjetosDeValorAlocacaoTest$DistanciaTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.143 s -- in br.com.rotavital.alocacao.negocio.dominio.ObjetosDeValorAlocacaoTest$QuantidadeTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.280 s -- in br.com.rotavital.alocacao.negocio.dominio.ObjetosDeValorAlocacaoTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.427 s -- in br.com.rotavital.ArquiteturaEmCamadasTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.133 s -- in br.com.rotavital.configuracao.FluxoCompletoTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.023 s -- in br.com.rotavital.estoque.negocio.aplicacao.EstoqueCasosDeUsoTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in br.com.rotavital.estoque.negocio.dominio.PosicaoEstoqueTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in br.com.rotavital.expedicao.negocio.aplicacao.ExpedicaoCasosDeUsoTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.030 s -- in br.com.rotavital.expedicao.negocio.dominio.PlanoTransferenciaTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in br.com.rotavital.identidade.negocio.dominio.PapelTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in br.com.rotavital.requisicoes.negocio.aplicacao.AcompanharAlocacaoTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in br.com.rotavital.requisicoes.negocio.dominio.RequisicaoMementoTest
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.052 s -- in br.com.rotavital.requisicoes.negocio.dominio.RequisicaoTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.200 s -- in br.com.rotavital.simulacao.negocio.aplicacao.ExecutarCruzamentoTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.955 s -- in br.com.rotavital.simulacao.negocio.dominio.MotorCruzamentoTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.034 s -- in br.com.rotavital.simulacao.negocio.dominio.ObjetosDeValorSimulacaoTest
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.588 s -- in br.com.rotavital.alocacao.aceite.ExecutarAceiteTest
+[INFO] Tests run: 121, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Building jar: C:\Users\eujoa\Downloads\rota-vital-threads-main\target\rota-vital-threads-1.0.0.jar
+[INFO] All coverage checks have been met.
+[INFO] BUILD SUCCESS
