@@ -1,36 +1,52 @@
+Estrutura de pacotes — Parte 3 (implementada). Cada contexto: apresentacao / negocio (aplicacao + dominio) / dados.
+
 br.com.rotavital
 ├── alocacao                      (core)
 │   ├── apresentacao        AlocacaoController
 │   ├── negocio
 │   │   ├── aplicacao       IniciarAlocacao, ConfirmarAlocacao, ConsultarAlocacao
-│   │   │                   + portas: OfertasDisponiveis, ReservaDeEstoque, PreparoDeExpedicao
-│   │   └── dominio         Alocacao (raiz), Tentativa, Oferta, Pontuacao, PoliticaDeRanking,
-│   │                       SolicitacaoReserva, EstadoAlocacao, EstadoTentativa, AlocacaoRepository
-│   └── dados               AlocacaoRepositoryMemoria, EstoqueAcl, ExpedicaoAcl
+│   │   │                   + portas: PedidosDeRequisicao, OfertasDisponiveis, ReservaDeEstoque, PreparoDeExpedicao
+│   │   └── dominio         Alocacao (RAIZ), Tentativa (entidade interna), PoliticaDeRanking (servico de dominio)
+│   │       │               VOs: Quantidade, Distancia, Pontuacao, Oferta, PedidoParaAlocar, SolicitacaoReserva
+│   │       │               EstadoAlocacao, EstadoTentativa, AlocacaoRepository (porta)
+│   │       └── eventos     EventoDeAlocacao (sealed): AlocacaoIniciada, AlocacaoConfirmada, AlocacaoSemCandidato
+│   └── dados               AlocacaoRepositoryJdbc (+ Memoria p/ testes), RequisicoesAcl, EstoqueAcl, ExpedicaoAcl (anticorrupcao)
 ├── requisicoes                   (suporte)
-│   ├── apresentacao        RequisicaoController
+│   ├── apresentacao        RequisicaoController, OuvinteDeEventosDeAlocacao (@EventListener)
 │   ├── negocio
-│   │   ├── aplicacao       RegistrarRequisicao, ConsultarRequisicao
-│   │   └── dominio         Requisicao, Prioridade, RequisicaoRepository
-│   └── dados               RequisicaoRepositoryMemoria
+│   │   ├── aplicacao       RegistrarRequisicao, ConsultarRequisicao (interface publica), CancelarRequisicao, AcompanharAlocacao
+│   │   └── dominio         Requisicao (RAIZ), RequisicaoId, Quantidade, Prioridade, SituacaoRequisicao, RequisicaoRepository
+│   └── dados               RequisicaoRepositoryJdbc (+ Memoria)
 ├── estoque                       (suporte)
 │   ├── apresentacao        EstoqueController
 │   ├── negocio
 │   │   ├── aplicacao       ConsultarPosicoes, ReservarInsumo, LiberarReserva
-│   │   └── dominio         PosicaoEstoque (raiz), EstoqueRepository
-│   └── dados               EstoqueRepositoryMemoria
+│   │   └── dominio         PosicaoEstoque (RAIZ), Saldo (VO), EstoqueRepository
+│   └── dados               EstoqueRepositoryJdbc (+ Memoria)
 ├── expedicao                     (suporte)
 │   ├── apresentacao        ExpedicaoController
 │   ├── negocio
-│   │   ├── aplicacao       PrepararTransferencia, CancelarTransferencia, ConsultarPlano
-│   │   └── dominio         PlanoTransferencia (raiz), JanelaColeta, PlanoRepository
-│   └── dados               PlanoRepositoryMemoria
-├── identidade                    (genérico)
+│   │   ├── aplicacao       PrepararTransferencia, CancelarTransferencia, ConsultarPlano, RegistrarColeta
+│   │   └── dominio         PlanoTransferencia (RAIZ), JanelaColeta (VO), PlanoRepository
+│   └── dados               PlanoRepositoryJdbc (+ Memoria)
+├── identidade                    (generico)
 │   ├── apresentacao        SessaoController
 │   ├── negocio
 │   │   ├── aplicacao       ConsultarPermissoes
 │   │   └── dominio         Papel, Permissao, ProvedorDeIdentidade
 │   └── dados               ProvedorOidcClient
-└── configuracao            ContextosConfig (composição: liga casos de uso e portas)
+├── simulacao                     (codigo da Parte 1 / Threads II, agora em camadas)
+│   ├── apresentacao        SimulacaoController (antigo web.CruzamentoController)
+│   ├── negocio
+│   │   ├── aplicacao       ExecutarCruzamento (antigo CruzamentoService), GerarBaseSintetica,
+│   │   │                   ConsultarHistoricoDeGeracoes + portas BasesSinteticas, HistoricoDeGeracoes
+│   │   └── dominio         MotorCruzamento, Parcial, ResultadoCruzamento, BaseDeDados, GeradorDeDados, Uf
+│   │                       VOs: ModoProcessamento, NumeroDeThreads, TamanhoDaBase, RegistroDeGeracao
+│   └── dados               BasesSinteticasMemoria (antigo RepositorioDeDados), HistoricoGeracoesJdbc
+├── compartilhado                 (nucleo compartilhado) EventoDeDominio, PublicadorDeEventos, ConflitoDeConcorrencia
+└── configuracao            ContextosConfig (composicao), PublicadorDeEventosSpring, VersaoController
 
-Código da Parte 1 preservado: cruzamento, dominio, servico, web.
+Diferencas em relacao a Parte 2:
+- Pacotes antigos cruzamento, dominio, servico e web viraram o contexto "simulacao" (antes ficavam fora das camadas).
+- Novo nucleo "compartilhado" so com o contrato de eventos (evento opcional implementado).
+- Alocacao passou a ler a requisicao pela RequisicoesAcl, em vez de receber insumo e quantidade do cliente HTTP.

@@ -36,7 +36,19 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+      # Unitarios do dominio (TDD) + cenarios Gherkin (Cucumber) + teste de arquitetura
+      # + integracao HTTP/PostgreSQL + JaCoCo check. Qualquer vermelho para a esteira aqui.
       - run: bash mvnw -B --no-transfer-progress -Pintegration clean verify
+      - name: Resumo da cobertura
+        if: always()
+        run: |
+          if [ -f target/site/jacoco/jacoco.csv ]; then
+            echo '### Cobertura (JaCoCo, linhas)' >> "$GITHUB_STEP_SUMMARY"
+            echo '| Pacote | Linhas |' >> "$GITHUB_STEP_SUMMARY"
+            echo '| --- | --- |' >> "$GITHUB_STEP_SUMMARY"
+            awk -F, 'NR>1 {m[$2]+=$8; c[$2]+=$9} END {for (p in m) if (m[p]+c[p]>0) printf "| %s | %.0f%% |\n", p, 100*c[p]/(m[p]+c[p])}' \
+              target/site/jacoco/jacoco.csv | sort >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -44,6 +56,8 @@ jobs:
           path: |
             target/surefire-reports/
             target/failsafe-reports/
+            target/cucumber/
+            target/site/jacoco/
   image:
     name: Imagem
     timeout-minutes: 20
@@ -67,4 +81,16 @@ jobs:
         run: |
           test -n "$DEPLOY_HOOK" || { echo 'Configure RENDER_DEPLOY_HOOK_URL no ambiente production'; exit 1; }
           curl --connect-timeout 15 --max-time 90 --fail --silent --show-error --get "$DEPLOY_HOOK" --data-urlencode "ref=$COMMIT_SHA" --output /tmp/deploy.json
-          echo 'Solicitação aceita pelo provedor. Confirme o término no painel Render.'
+          echo 'Solicitação aceita pelo provedor; o job "Teste de fumaça" confirma a versão no ar.'
+  smoke:
+    name: Teste de fumaça
+    timeout-minutes: 20
+    needs: deploy
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      BASE_URL: ${{ vars.PRODUCTION_URL || 'https://rota-vital-api-udun.onrender.com' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Versão nova no ar e fluxo ponta a ponta
+        run: bash scripts/smoke-test.sh "$BASE_URL" "${{ github.sha }}"

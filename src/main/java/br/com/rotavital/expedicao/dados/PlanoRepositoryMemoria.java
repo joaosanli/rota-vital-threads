@@ -2,6 +2,7 @@ package br.com.rotavital.expedicao.dados;
 
 import br.com.rotavital.expedicao.negocio.dominio.PlanoRepository;
 import br.com.rotavital.expedicao.negocio.dominio.PlanoTransferencia;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 import java.util.Map;
@@ -9,6 +10,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Repository
+@ConditionalOnProperty(name = "rotavital.persistencia", havingValue = "memoria")
 public class PlanoRepositoryMemoria implements PlanoRepository {
 
     private final Map<String, PlanoTransferencia> planos = new ConcurrentHashMap<>();

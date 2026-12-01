@@ -4,6 +4,7 @@ import br.com.rotavital.alocacao.negocio.dominio.Alocacao;
 import br.com.rotavital.alocacao.negocio.dominio.EstadoAlocacao;
 import br.com.rotavital.alocacao.negocio.dominio.EstadoTentativa;
 import br.com.rotavital.alocacao.negocio.dominio.Oferta;
+import br.com.rotavital.alocacao.negocio.dominio.PedidoParaAlocar;
 import br.com.rotavital.alocacao.negocio.dominio.SolicitacaoReserva;
 import io.cucumber.java.pt.Dado;
 import io.cucumber.java.pt.E;
@@ -19,8 +20,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** Executa o dominio diretamente: sem Spring, sem banco. */
 public class AlocacaoSteps {
 
+    private static final String SOLICITANTE_PADRAO = "H-09";
+
     private String insumo;
     private int quantidade;
+    private String solicitante = SOLICITANTE_PADRAO;
     private final List<Oferta> ofertas = new ArrayList<>();
     private Alocacao alocacao;
     private Optional<SolicitacaoReserva> solicitacao = Optional.empty();
@@ -32,6 +36,12 @@ public class AlocacaoSteps {
         this.insumo = insumo;
     }
 
+    @Dado("um pedido urgente de {int} unidades do insumo {word} feito pelo hospital {word}")
+    public void umPedidoUrgenteDoHospital(int quantidade, String insumo, String hospital) {
+        umPedidoUrgente(quantidade, insumo);
+        this.solicitante = hospital;
+    }
+
     @E("que {word} oferece {int} unidades a {int} km")
     public void queOferece(String hospital, int unidades, int km) {
         ofertas.add(new Oferta(hospital, unidades, km));
@@ -39,7 +49,7 @@ public class AlocacaoSteps {
 
     @Quando("a alocação ranquear as ofertas e iniciar uma tentativa")
     public void iniciar() {
-        alocacao = new Alocacao("REQ-1", insumo, quantidade);
+        alocacao = Alocacao.iniciar(new PedidoParaAlocar("REQ-1", solicitante, insumo, quantidade));
         solicitacao = alocacao.iniciarTentativa(ofertas);
         alocacao.tentativaAtiva().ifPresent(t -> primeiraTentativaId = t.id());
     }
@@ -53,7 +63,7 @@ public class AlocacaoSteps {
         ofertas.add(new Oferta("H-03", 30, 30));
         iniciar();
         assertThat(alocacao.estado()).isEqualTo(EstadoAlocacao.RESERVA_PENDENTE);
-        assertThat(alocacao.tentativaAtiva().orElseThrow().oferta().hospitalId()).isEqualTo("H-03");
+        assertThat(alocacao.tentativaAtiva().orElseThrow().fornecedorId()).isEqualTo("H-03");
     }
 
     @Quando("o Estoque confirmar a reserva")
@@ -74,7 +84,7 @@ public class AlocacaoSteps {
     @Então("a tentativa ativa deve selecionar {word} com pontuação {int}")
     public void tentativaSelecionou(String hospital, int pontuacao) {
         var tentativa = alocacao.tentativaAtiva().orElseThrow();
-        assertThat(tentativa.oferta().hospitalId()).isEqualTo(hospital);
+        assertThat(tentativa.fornecedorId()).isEqualTo(hospital);
         assertThat(tentativa.pontuacao().valor()).isEqualTo(pontuacao);
     }
 

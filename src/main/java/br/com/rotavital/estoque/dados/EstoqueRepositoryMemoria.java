@@ -2,6 +2,7 @@ package br.com.rotavital.estoque.dados;
 
 import br.com.rotavital.estoque.negocio.dominio.EstoqueRepository;
 import br.com.rotavital.estoque.negocio.dominio.PosicaoEstoque;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Repositorio em memoria com saldos sinteticos do Rota Vital. */
 @Repository
+@ConditionalOnProperty(name = "rotavital.persistencia", havingValue = "memoria")
 public class EstoqueRepositoryMemoria implements EstoqueRepository {
 
     private final Map<String, PosicaoEstoque> posicoes = new ConcurrentHashMap<>();
@@ -33,6 +35,11 @@ public class EstoqueRepositoryMemoria implements EstoqueRepository {
     public List<PosicaoEstoque> porInsumo(String insumoId) {
         return posicoes.values().stream().filter(p -> p.insumoId().equals(insumoId))
                 .sorted(java.util.Comparator.comparing(PosicaoEstoque::hospitalId)).toList();
+    }
+
+    @Override
+    public void salvar(PosicaoEstoque posicao) {
+        adicionar(posicao);
     }
 
     @Override

@@ -1,18 +1,12 @@
 package br.com.rotavital.expedicao.negocio.aplicacao;
 
-import br.com.rotavital.expedicao.negocio.dominio.JanelaColeta;
 import br.com.rotavital.expedicao.negocio.dominio.PlanoRepository;
 import br.com.rotavital.expedicao.negocio.dominio.PlanoTransferencia;
 
 import java.time.Clock;
-import java.time.Duration;
-import java.time.Instant;
 
-/** Caso de uso: preparar o plano de transferencia com janela de coleta de duas horas. */
+/** Caso de uso: preparar o plano de transferencia (janela padrao definida no dominio). */
 public class PrepararTransferencia {
-
-    private static final Duration ANTECEDENCIA = Duration.ofHours(1);
-    private static final Duration DURACAO_JANELA = Duration.ofHours(2);
 
     private final PlanoRepository repositorio;
     private final Clock relogio;
@@ -27,14 +21,14 @@ public class PrepararTransferencia {
                             String insumoId, int quantidade) {
         var existente = repositorio.buscar(tentativaId);
         if (existente.isPresent()) {
-            return existente.get().estado() == PlanoTransferencia.Estado.PREPARADO;
+            return existente.get().estaPreparado();
         }
-        if (quantidade <= 0) {
+        try {
+            repositorio.salvar(PlanoTransferencia.preparar(requisicaoId, tentativaId, fornecedorId, insumoId,
+                    quantidade, relogio.instant()));
+            return true;
+        } catch (IllegalArgumentException dadosInvalidos) {
             return false;
         }
-        Instant inicio = relogio.instant().plus(ANTECEDENCIA);
-        repositorio.salvar(new PlanoTransferencia(requisicaoId, tentativaId, fornecedorId, insumoId,
-                quantidade, new JanelaColeta(inicio, inicio.plus(DURACAO_JANELA))));
-        return true;
     }
 }

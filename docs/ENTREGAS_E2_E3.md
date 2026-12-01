@@ -1,5 +1,7 @@
 # E2 e E3 — implementação e ativação
 
+> Parte 3: os testes citados abaixo foram movidos para o contexto `simulacao` (`CruzamentoServiceTest` e `RepositorioDeDadosTest` → `ExecutarCruzamentoTest`; `ApiIT` → `SimulacaoApiIT`; `LimitesGeracaoTest` → `ObjetosDeValorSimulacaoTest`).
+
 ## Story map
 Backbone: preparar dados → comparar processamento → consultar rastreabilidade.
 Release 1: H1, H2 e H3 abaixo.

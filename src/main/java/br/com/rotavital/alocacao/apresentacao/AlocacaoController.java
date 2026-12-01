@@ -16,17 +16,19 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.function.Supplier;
 
+/** Camada de apresentacao: traduz HTTP para os casos de uso; nenhuma regra de negocio aqui. */
 @RestController
 @RequestMapping("/api/alocacoes")
 public class AlocacaoController {
 
-    public record IniciarRequest(String requisicaoId, String insumoId, int quantidade) { }
+    public record IniciarRequest(String requisicaoId) { }
 
     public record TentativaResposta(String id, String hospitalId, int pontuacao, int quantidade, String estado) { }
 
-    public record AlocacaoResposta(String requisicaoId, String insumoId, int quantidade,
-                                   String estado, List<TentativaResposta> tentativas) { }
+    public record AlocacaoResposta(String requisicaoId, String hospitalSolicitante, String insumoId, int quantidade,
+                                   String estado, String fornecedor, List<TentativaResposta> tentativas) { }
 
     private final IniciarAlocacao iniciar;
     private final ConfirmarAlocacao confirmar;
@@ -41,20 +43,12 @@ public class AlocacaoController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public AlocacaoResposta iniciar(@RequestBody IniciarRequest req) {
-        try {
-            return resposta(iniciar.executar(req.requisicaoId(), req.insumoId(), req.quantidade()));
-        } catch (IllegalArgumentException e) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
-        }
+        return traduzindoErros(() -> resposta(iniciar.executar(req.requisicaoId())));
     }
 
     @PostMapping("/{requisicaoId}/confirmar")
     public AlocacaoResposta confirmar(@PathVariable String requisicaoId) {
-        try {
-            return resposta(confirmar.executar(requisicaoId));
-        } catch (NoSuchElementException e) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
-        }
+        return traduzindoErros(() -> resposta(confirmar.executar(requisicaoId)));
     }
 
     @GetMapping("/{requisicaoId}")
@@ -63,10 +57,22 @@ public class AlocacaoController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Alocacao inexistente"));
     }
 
+    private static AlocacaoResposta traduzindoErros(Supplier<AlocacaoResposta> acao) {
+        try {
+            return acao.get();
+        } catch (NoSuchElementException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
+        } catch (IllegalStateException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage());
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        }
+    }
+
     private static AlocacaoResposta resposta(Alocacao a) {
-        return new AlocacaoResposta(a.requisicaoId(), a.insumoId(), a.quantidadeSolicitada(),
-                a.estado().name(),
-                a.tentativas().stream().map(t -> new TentativaResposta(t.id(), t.oferta().hospitalId(),
+        return new AlocacaoResposta(a.requisicaoId(), a.pedido().hospitalSolicitante(), a.insumoId(),
+                a.quantidadeSolicitada(), a.estado().name(), a.fornecedorConfirmado().orElse(null),
+                a.tentativas().stream().map(t -> new TentativaResposta(t.id(), t.fornecedorId(),
                         t.pontuacao().valor(), t.quantidade(), t.estado().name())).toList());
     }
 }

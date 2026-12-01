@@ -13,8 +13,7 @@ public class ReservarInsumo {
 
     /** @return true se a reserva foi confirmada (ou ja existia para a tentativa). */
     public boolean executar(String hospitalId, String insumoId, String tentativaId, int quantidade) {
-        return repositorio.buscar(hospitalId, insumoId)
-                .map(posicao -> posicao.reservar(tentativaId, quantidade))
-                .orElse(false);
+        return ComandoNaPosicao.executar(repositorio, hospitalId, insumoId,
+                posicao -> posicao.reservar(tentativaId, quantidade)).orElse(false);
     }
 }

@@ -12,6 +12,9 @@ public class LiberarReserva {
     }
 
     public void executar(String hospitalId, String insumoId, String tentativaId) {
-        repositorio.buscar(hospitalId, insumoId).ifPresent(p -> p.liberar(tentativaId));
+        ComandoNaPosicao.executar(repositorio, hospitalId, insumoId, posicao -> {
+            posicao.liberar(tentativaId);
+            return Boolean.TRUE;
+        });
     }
 }

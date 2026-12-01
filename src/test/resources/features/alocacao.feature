@@ -14,6 +14,13 @@ Funcionalidade: Recomendar fornecedor para um pedido sintético
     E deve registrar uma solicitação de reserva de 10 unidades para H-03
     E a alocação deve ficar em RESERVA_PENDENTE
 
+  Cenário: Não recomendar o próprio hospital solicitante
+    Dado um pedido urgente de 10 unidades do insumo I-01 feito pelo hospital H-03
+    E que H-02 oferece 15 unidades a 10 km
+    E que H-03 oferece 30 unidades a 30 km
+    Quando a alocação ranquear as ofertas e iniciar uma tentativa
+    Então a tentativa ativa deve selecionar H-02 com pontuação 90
+
   Cenário: Não confirmar enquanto o preparo não terminar
     Dado uma alocação em RESERVA_PENDENTE para H-03
     Quando o Estoque confirmar a reserva
